@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}New WAWP account{% endblock %}
+{% block content %}
+  <h1>New WAWP account</h1>
+  <form class="stacked" method="post" action="/admin/wawp-accounts">
+    <label>Label (for your own reference)</label>
+    <input name="label" required placeholder="e.g. wawp-account-2">
+
+    <label>Access token</label>
+    <input name="access_token" required placeholder="From this WAWP account's dashboard">
+
+    <label>Instance limit</label>
+    <input name="instance_limit" type="number" value="3" min="1" required>
+
+    <button class="btn" type="submit">Add account</button>
+  </form>
+{% endblock %}

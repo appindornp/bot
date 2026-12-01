@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+  <h1>{{ client.name }}</h1>
+
+  <div class="card">
+    <h2>Business info</h2>
+    <form class="stacked" method="post" action="/admin/clients/{{ client.id }}">
+      <label>Business name</label>
+      <input name="name" value="{{ client.name }}" required>
+
+      <label>WAWP account</label>
+      <select name="wawp_account_id">
+        <option value="">— unassigned —</option>
+        {% for acc in wawp_accounts %}
+        <option value="{{ acc.id }}" {% if client.wawp_account_id == acc.id %}selected{% elif acc.used >= acc.instance_limit %}disabled{% endif %}>
+          {{ acc.label }} ({{ acc.used }}/{{ acc.instance_limit }} used)
+        </option>
+        {% endfor %}
+      </select>
+
+      <label>WAWP instance ID</label>
+      <input name="wa_phone_number_id" value="{{ client.wa_phone_number_id }}" required>
+
+      <label>Owner notify number</label>
+      <input name="owner_notify_number" value="{{ client.owner_notify_number }}" required>
+
+      <label>Business context (tone, rules, delivery policy)</label>
+      <textarea name="business_context">{{ client.business_context }}</textarea>
+
+      <h3>WhatsApp (official Cloud API) cost limits</h3>
+      <p class="muted">
+        This month ({{ wa_usage.month }}): {{ wa_usage.service_sent }} replies sent
+        ({{ wa_usage.service_free_remaining }} of Meta's 1,000 free left),
+        {{ wa_usage.template_sent }} template messages,
+        {{ wa_usage.billable_reported_by_meta }} reported billable by Meta.
+        Use -1 for unlimited, 0 to block.
+      </p>
+      <label>Monthly reply (service message) limit — 1000 keeps it inside Meta's free tier</label>
+      <input name="wa_monthly_service_limit" type="number" min="-1" value="{{ client.wa_monthly_service_limit if client.wa_monthly_service_limit is not none else 1000 }}">
+      <label>Monthly template (business-initiated, always billed) limit — 0 = off</label>
+      <input name="wa_monthly_template_limit" type="number" min="-1" value="{{ client.wa_monthly_template_limit if client.wa_monthly_template_limit is not none else 0 }}">
+      <label>Owner order-alert template name (optional, approved utility template with 2 variables)</label>
+      <input name="wa_owner_alert_template" value="{{ client.wa_owner_alert_template or '' }}" placeholder="e.g. new_order_alert">
+      <label>Template language code</label>
+      <input name="wa_template_language" value="{{ client.wa_template_language or 'en' }}" placeholder="en">
+
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Knowledge base documents</h2>
+    <p class="muted">Menus, price lists, FAQs, policies — parsed and retrieved automatically per customer question (RAG). Re-uploading a filename replaces its old version.</p>
+    <table>
+      <tr><th>File</th><th>Type</th><th>Chunks</th><th>Status</th><th></th></tr>
+      {% for doc in documents %}
+      <tr>
+        <td>{{ doc.filename }}</td>
+        <td>{{ doc.file_type }}</td>
+        <td>{{ doc.chunk_count }}</td>
+        <td>
+          <span class="pill {{ doc.status }}">{{ doc.status }}</span>
+          {% if doc.error %}<div class="muted">{{ doc.error }}</div>{% endif %}
+        </td>
+        <td>
+          <form method="post" action="/admin/clients/{{ client.id }}/documents/{{ doc.id }}/delete" onsubmit="return confirm('Remove {{ doc.filename }} from the knowledge base?');">
+            <button class="btn danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No documents uploaded yet.</td></tr>
+      {% endfor %}
+    </table>
+
+    <form method="post" action="/admin/clients/{{ client.id }}/documents" enctype="multipart/form-data">
+      <input type="file" name="file" accept=".xlsx,.csv,.docx,.pdf,.txt,.md" required>
+      <button class="btn" type="submit">Upload</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Recent orders</h2>
+    <table>
+      <tr><th>Customer</th><th>Summary</th><th>Status</th><th>When</th></tr>
+      {% for order in recent_orders %}
+      <tr>
+        <td>{{ order.customer_name or order.customer_phone }}</td>
+        <td>{{ order.summary }}</td>
+        <td>{{ order.status }}</td>
+        <td>{{ order.created_at }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No orders yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

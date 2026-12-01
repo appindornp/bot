@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}New client{% endblock %}
+{% block content %}
+  <h1>New client</h1>
+  <form class="stacked" method="post" action="/admin/clients">
+    <label>Business name</label>
+    <input name="name" required>
+
+    <label>WAWP account</label>
+    <select name="wawp_account_id">
+      <option value="">— unassigned (fill in later) —</option>
+      {% for acc in wawp_accounts %}
+      <option value="{{ acc.id }}" {% if acc.used >= acc.instance_limit %}disabled{% endif %}>
+        {{ acc.label }} ({{ acc.used }}/{{ acc.instance_limit }} instances used{% if acc.used >= acc.instance_limit %} — full{% endif %})
+      </option>
+      {% endfor %}
+    </select>
+    <p class="muted">No account with a free slot? <a href="/admin/wawp-accounts/new">Add a WAWP account</a> first.</p>
+
+    <label>WAWP instance ID</label>
+    <input name="wa_phone_number_id" required placeholder="From the WAWP dashboard, after registering the business's number under the account above">
+
+    <label>Owner notify number</label>
+    <input name="owner_notify_number" required placeholder="e.g. 9779811111111 (country code, no + or spaces)">
+
+    <label>Business context (tone, rules, delivery policy — short; upload full menus/FAQs as documents instead)</label>
+    <textarea name="business_context" placeholder="e.g. Friendly and casual tone. Delivery within Pokhara only, 30-45 minutes."></textarea>
+
+    <button class="btn" type="submit">Create client</button>
+  </form>
+{% endblock %}

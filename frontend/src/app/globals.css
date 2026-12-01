@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/*
+  Design system — "Order Bot Portal"
+  ----------------------------------
+  Semantic tokens only. Components never reference raw palette values or
+  `dark:` variants — every surface/text/border color below flips automatically
+  under `prefers-color-scheme: dark`, so one class (`bg-surface`, `text-fg-muted`,
+  `border-border`) is correct in both themes.
+
+  Accent: refined indigo (#4F46E5) with a proper tonal + state scale.
+*/
+
+:root {
+  /* Structural surfaces */
+  --canvas: #f5f5fa;
+  --surface: #ffffff;
+  --surface-2: #fafafc;
+  --elevated: #ffffff;
+
+  /* Lines */
+  --border: #e9e9f1;
+  --border-strong: #dadae4;
+
+  /* Text */
+  --fg: #191922;
+  --fg-muted: #5f5f6d;
+  --fg-subtle: #8a8a99;
+
+  /* Accent (indigo) */
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-active: #3730a3;
+  --accent-fg: #ffffff;
+  --accent-subtle: #eef1fe;
+  --accent-border: #d9dbf9;
+  --link: #4f46e5;
+  --ring: #6366f1;
+
+  /* Status */
+  --success: #059669;
+  --success-fg: #ffffff;
+  --success-subtle: #e6f6ef;
+  --success-text: #047857;
+
+  --warning: #d97706;
+  --warning-fg: #ffffff;
+  --warning-subtle: #fbf0e1;
+  --warning-text: #b45309;
+
+  --danger: #dc2626;
+  --danger-fg: #ffffff;
+  --danger-subtle: #fdecec;
+  --danger-text: #b91c1c;
+
+  /* Elevation — soft, layered, low-opacity */
+  --shadow-xs: 0 1px 2px rgba(18, 18, 33, 0.05);
+  --shadow-sm: 0 1px 3px rgba(18, 18, 33, 0.06), 0 1px 2px rgba(18, 18, 33, 0.04);
+  --shadow-md: 0 6px 18px -4px rgba(18, 18, 33, 0.1), 0 2px 6px -2px rgba(18, 18, 33, 0.06);
+  --shadow-lg: 0 16px 40px -12px rgba(18, 18, 33, 0.16), 0 6px 16px -6px rgba(18, 18, 33, 0.1);
+
+  --sidebar-w: 15rem;
+  --sidebar-w-collapsed: 4rem;
+  --topbar-h: 3.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #09090d;
+    --surface: #18181f;
+    --surface-2: #121218;
+    --elevated: #20202a;
+
+    --border: #2e2e3a;
+    --border-strong: #3f3f4e;
+
+    --fg: #ececf3;
+    --fg-muted: #9d9dac;
+    --fg-subtle: #71717f;
+
+    --accent: #6366f1;
+    --accent-hover: #7275f4;
+    --accent-active: #818cf8;
+    --accent-fg: #ffffff;
+    --accent-subtle: rgba(99, 102, 241, 0.16);
+    --accent-border: rgba(99, 102, 241, 0.32);
+    --link: #a5b4fc;
+    --ring: #818cf8;
+
+    --success: #10b981;
+    --success-fg: #04140d;
+    --success-subtle: rgba(16, 185, 129, 0.15);
+    --success-text: #34d399;
+
+    --warning: #f59e0b;
+    --warning-fg: #1a1204;
+    --warning-subtle: rgba(245, 158, 11, 0.15);
+    --warning-text: #fbbf24;
+
+    --danger: #ef4444;
+    --danger-fg: #1a0606;
+    --danger-subtle: rgba(239, 68, 68, 0.16);
+    --danger-text: #f87171;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 6px 20px -4px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.7), 0 8px 20px -6px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-elevated: var(--elevated);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-border: var(--accent-border);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-fg: var(--success-fg);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-text: var(--success-text);
+
+  --color-warning: var(--warning);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-text: var(--warning-text);
+
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-text: var(--danger-text);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  /* Focus ring — consistent across every interactive element */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  /* Refined scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--fg-subtle);
+    background-clip: content-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle entrance used for lists / panels */
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fade-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

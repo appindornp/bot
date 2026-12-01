@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+  <h1>Clients</h1>
+  <a class="btn" href="/admin/clients/new">+ New client</a>
+  <table>
+    <tr><th>Name</th><th>Instance ID</th><th>WAWP Account</th><th>Docs</th><th>Orders</th></tr>
+    {% for row in rows %}
+    <tr>
+      <td><a href="/admin/clients/{{ row.client.id }}">{{ row.client.name }}</a></td>
+      <td>{{ row.client.wa_phone_number_id }}</td>
+      <td>{% if row.client.wawp_account %}{{ row.client.wawp_account.label }}{% else %}<span class="muted">unassigned</span>{% endif %}</td>
+      <td>{{ row.doc_count }}</td>
+      <td>{{ row.order_count }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">No clients yet.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

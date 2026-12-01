@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}WAWP Accounts{% endblock %}
+{% block content %}
+  <h1>WAWP Accounts</h1>
+  <p class="muted">Each WAWP account supports a limited number of WhatsApp instances (3 on the current plan). Add a new account here once existing ones are full, using the access token from that WAWP account's dashboard.</p>
+  <a class="btn" href="/admin/wawp-accounts/new">+ Add WAWP account</a>
+  <table>
+    <tr><th>Label</th><th>Instances used</th><th>Clients</th></tr>
+    {% for acc in accounts %}
+    <tr>
+      <td>{{ acc.label }}</td>
+      <td>{{ acc.used }} / {{ acc.instance_limit }}</td>
+      <td>
+        {% for c in acc.clients %}
+          <a href="/admin/clients/{{ c.id }}">{{ c.name }}</a>{% if not loop.last %}, {% endif %}
+        {% else %}<span class="muted">none</span>{% endfor %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No WAWP accounts added yet.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

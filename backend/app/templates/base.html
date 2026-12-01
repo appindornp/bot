@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Admin{% endblock %} — WhatsApp Order Bot</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    nav { display: flex; gap: 1.5rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #8884; }
+    nav a { text-decoration: none; font-weight: 600; }
+    h1 { margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid #8883; }
+    th { font-size: 0.85rem; text-transform: uppercase; opacity: 0.7; }
+    form.stacked label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
+    form.stacked input, form.stacked select, form.stacked textarea {
+      width: 100%; padding: 0.5rem; font: inherit; box-sizing: border-box;
+    }
+    form.stacked textarea { min-height: 6rem; }
+    .btn { display: inline-block; padding: 0.5rem 1rem; margin-top: 1rem; border: none; border-radius: 4px;
+           background: #2563eb; color: white; font: inherit; cursor: pointer; text-decoration: none; }
+    .btn.danger { background: #dc2626; }
+    .btn.secondary { background: #6b7280; }
+    .pill { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.8rem; }
+    .pill.indexed { background: #16a34a33; }
+    .pill.processing { background: #eab30833; }
+    .pill.failed { background: #dc262633; }
+    .muted { opacity: 0.65; font-size: 0.9rem; }
+    .flash { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .flash.error { background: #dc262622; }
+    .flash.ok { background: #16a34a22; }
+    .card { border: 1px solid #8883; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/admin/clients">Clients</a>
+    <a href="/admin/wawp-accounts">WAWP Accounts</a>
+  </nav>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  {% if message %}<div class="flash ok">{{ message }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</body>
+</html>
