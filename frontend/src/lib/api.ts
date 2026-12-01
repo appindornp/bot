@@ -191,7 +191,7 @@ export function getWhatsAppOauthConfig(token: string) {
 
 export function connectWhatsAppCloud(
   token: string,
-  data: { code: string; waba_id: string; phone_number_id: string },
+  data: { code: string; waba_id: string; phone_number_id: string | null; coexistence: boolean },
 ) {
   return request<{ status: string; display_name: string | null }>("/api/whatsapp/oauth/callback", {
     method: "POST",

@@ -63,6 +63,7 @@ from app.whatsapp_cloud_client import (
     get_long_lived_whatsapp_token,
     get_phone_number_display_info,
     register_phone_number,
+    get_waba_phone_number_ids,
     send_whatsapp_cloud_message,
     send_whatsapp_cloud_template,
     subscribe_waba_to_webhook,
@@ -715,7 +716,12 @@ def whatsapp_oauth_config(user: User = Depends(get_current_user)):
 class WhatsAppConnectRequest(BaseModel):
     code: str
     waba_id: str
-    phone_number_id: str
+    phone_number_id: str | None = None
+    # True when the business connected the number it already uses in the
+    # WhatsApp Business app (Meta "coexistence"). Such numbers are already
+    # live, so they must not be re-registered: that would log the phone's
+    # Business app out of its own number.
+    coexistence: bool = False
 
 
 @app.post("/api/whatsapp/oauth/callback")
@@ -731,28 +737,37 @@ def whatsapp_oauth_callback(body: WhatsAppConnectRequest, user: User = Depends(g
 
         subscribe_waba_to_webhook(body.waba_id, long_lived_token)
 
-        # Required once before the number can send/receive anything via the
-        # Cloud API. The PIN itself is arbitrary — Meta just needs one on
-        # file for future two-step verification, not something the business
-        # picks or ever sees.
-        pin = generate_registration_pin()
-        register_phone_number(body.phone_number_id, long_lived_token, pin)
+        phone_number_id = body.phone_number_id
+        if not phone_number_id:
+            ids = get_waba_phone_number_ids(body.waba_id, long_lived_token)
+            if not ids:
+                raise HTTPException(status_code=400, detail="No phone number was found on that WhatsApp account.")
+            phone_number_id = ids[0]
+
+        pin = None
+        if not body.coexistence:
+            # Required once before a new number can send/receive anything
+            # via the Cloud API. The PIN itself is arbitrary — Meta just
+            # needs one on file for future two-step verification, not
+            # something the business picks or ever sees.
+            pin = generate_registration_pin()
+            register_phone_number(phone_number_id, long_lived_token, pin)
 
         try:
-            display_name = get_phone_number_display_info(body.phone_number_id, long_lived_token).get("display_phone_number")
+            display_name = get_phone_number_display_info(phone_number_id, long_lived_token).get("display_phone_number")
         except Exception:
             display_name = None  # cosmetic only — connection still succeeds without it
 
-        channel = db.query(Channel).filter_by(type="whatsapp_cloud", external_id=body.phone_number_id).first()
+        channel = db.query(Channel).filter_by(type="whatsapp_cloud", external_id=phone_number_id).first()
         if channel:
             channel.client_id = client.id
             channel.access_token = long_lived_token
             channel.token_expires_at = expires_at
-            channel.pin = pin
+            channel.pin = pin or channel.pin
             channel.display_name = display_name
         else:
             db.add(Channel(
-                client_id=client.id, type="whatsapp_cloud", external_id=body.phone_number_id,
+                client_id=client.id, type="whatsapp_cloud", external_id=phone_number_id,
                 access_token=long_lived_token, token_expires_at=expires_at, pin=pin, display_name=display_name,
             ))
         db.commit()

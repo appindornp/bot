@@ -110,12 +110,17 @@ export default function DashboardPage() {
     setConnectingPlatform("whatsapp");
     try {
       const config = await getWhatsAppOauthConfig(token);
-      const { code, wabaId, phoneNumberId } = await startWhatsAppEmbeddedSignup(
+      const { code, wabaId, phoneNumberId, coexistence } = await startWhatsAppEmbeddedSignup(
         config.app_id,
         config.config_id,
         config.graph_api_version,
       );
-      const result = await connectWhatsAppCloud(token, { code, waba_id: wabaId, phone_number_id: phoneNumberId });
+      const result = await connectWhatsAppCloud(token, {
+        code,
+        waba_id: wabaId,
+        phone_number_id: phoneNumberId,
+        coexistence,
+      });
       setBanner({
         kind: "success",
         text: `Connected WhatsApp${result.display_name ? ` (${result.display_name})` : ""}.`,

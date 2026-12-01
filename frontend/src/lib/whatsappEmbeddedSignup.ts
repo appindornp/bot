@@ -50,7 +50,13 @@ function loadFacebookSdk(appId: string, graphApiVersion: string): Promise<void> 
 export interface EmbeddedSignupResult {
   code: string;
   wabaId: string;
-  phoneNumberId: string;
+  // Can be missing when an existing WhatsApp Business app number is
+  // connected — the backend then looks it up from the WABA.
+  phoneNumberId: string | null;
+  // True when the business connected the number it already uses in the
+  // WhatsApp Business app ("coexistence"): the app keeps working on the
+  // phone, and the number must NOT be re-registered on our side.
+  coexistence: boolean;
 }
 
 export async function startWhatsAppEmbeddedSignup(
@@ -64,13 +70,15 @@ export async function startWhatsAppEmbeddedSignup(
     let code: string | null = null;
     let wabaId: string | null = null;
     let phoneNumberId: string | null = null;
+    let coexistence = false;
+    let finished = false;
     let settled = false;
 
     function maybeResolve() {
-      if (!settled && code && wabaId && phoneNumberId) {
+      if (!settled && code && finished && wabaId) {
         settled = true;
         cleanup();
-        resolve({ code, wabaId, phoneNumberId });
+        resolve({ code, wabaId, phoneNumberId, coexistence });
       }
     }
 
@@ -99,9 +107,15 @@ export async function startWhatsAppEmbeddedSignup(
       }
       if (data?.type !== "WA_EMBEDDED_SIGNUP") return;
 
-      if (data.event === "FINISH") {
+      if (data.event === "FINISH" || data.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING") {
+        finished = true;
+        coexistence = data.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING";
         wabaId = data.data?.waba_id ?? null;
         phoneNumberId = data.data?.phone_number_id ?? null;
+        if (!wabaId) {
+          fail("Meta didn't return the WhatsApp account. Please try again.");
+          return;
+        }
         maybeResolve();
       } else if (data.event === "CANCEL") {
         fail("WhatsApp connection cancelled.");
@@ -129,7 +143,10 @@ export async function startWhatsAppEmbeddedSignup(
         config_id: configId,
         response_type: "code",
         override_default_response_type: true,
-        extras: { sessionInfoVersion: "3" },
+        // featureType lets businesses connect the number they already use
+        // in the WhatsApp Business app (Meta "coexistence"), alongside the
+        // usual new-number path.
+        extras: { setup: {}, featureType: "whatsapp_business_app_onboarding", sessionInfoVersion: "3" },
       },
     );
 

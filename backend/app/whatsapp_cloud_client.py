@@ -99,6 +99,18 @@ def register_phone_number(phone_number_id: str, access_token: str, pin: str) -> 
     resp.raise_for_status()
 
 
+def get_waba_phone_number_ids(waba_id: str, access_token: str) -> list[str]:
+    """Phone numbers on a WABA. Used when Embedded Signup's finish event
+    doesn't name the number (it can omit it for WhatsApp Business app
+    numbers connected via coexistence)."""
+    resp = httpx.get(f"{GRAPH_API_BASE}/{waba_id}/phone_numbers", params={
+        "fields": "id",
+        "access_token": access_token,
+    }, timeout=15)
+    resp.raise_for_status()
+    return [p["id"] for p in resp.json().get("data", [])]
+
+
 def get_phone_number_display_info(phone_number_id: str, access_token: str) -> dict:
     """Returns {display_phone_number, verified_name} — phone_number_id
     itself is an opaque numeric ID, not something a business owner would
